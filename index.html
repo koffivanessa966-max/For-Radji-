@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pour Radji — Habib</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      background: #030108;
+      color: #ffffff;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Particules de fond animées */
+    .bg-glow {
+      position: absolute;
+      width: 350px;
+      height: 350px;
+      background: radial-gradient(circle, rgba(255, 42, 109, 0.25) 0%, rgba(0, 246, 255, 0.1) 50%, transparent 70%);
+      filter: blur(60px);
+      animation: floatGlow 8s infinite alternate ease-in-out;
+      z-index: 0;
+    }
+
+    /* Étape 1 : Le bouton futuriste */
+    #trigger-line {
+      z-index: 10;
+      font-size: 1.1rem;
+      letter-spacing: 4px;
+      color: #00f6ff;
+      cursor: pointer;
+      padding: 18px 36px;
+      border: 1px solid rgba(0, 246, 255, 0.4);
+      border-radius: 50px;
+      background: rgba(0, 246, 255, 0.05);
+      box-shadow: 0 0 20px rgba(0, 246, 255, 0.2), inset 0 0 15px rgba(0, 246, 255, 0.1);
+      transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+      backdrop-filter: blur(10px);
+      animation: pulseButton 2s infinite;
+    }
+
+    #trigger-line:hover {
+      transform: scale(1.08);
+      box-shadow: 0 0 40px rgba(0, 246, 255, 0.8);
+      color: #fff;
+    }
+
+    /* Message si le lien a déjà expiré */
+    #expired-msg {
+      display: none;
+      z-index: 10;
+      color: #ff4b72;
+      font-size: 1.2rem;
+      line-height: 1.8;
+      padding: 30px;
+      border: 1px solid rgba(255, 75, 114, 0.3);
+      border-radius: 20px;
+      background: rgba(15, 5, 20, 0.8);
+      backdrop-filter: blur(15px);
+      box-shadow: 0 0 30px rgba(255, 75, 114, 0.2);
+    }
+
+    /* Étape 2 : L'interface principale */
+    #secret-interface {
+      display: none;
+      z-index: 10;
+      flex-direction: column;
+      align-items: center;
+      max-width: 650px;
+      width: 90%;
+    }
+
+    /* Banner "Bienvenue à Radji" */
+    #welcome-banner {
+      font-size: 2.4rem;
+      font-weight: 300;
+      color: #ffffff;
+      text-shadow: 0 0 20px #00f6ff, 0 0 40px #ff2a6d;
+      letter-spacing: 2px;
+      transition: all 1s ease;
+      animation: neonText 1.5s infinite alternate;
+    }
+
+    /* Étape 3 : Le Cœur Cyber-Luxe */
+    #heart-stage {
+      display: none;
+      opacity: 0;
+      flex-direction: column;
+      align-items: center;
+      transition: opacity 1.2s ease;
+    }
+
+    .heart-wrapper {
+      position: relative;
+      width: 130px;
+      height: 120px;
+      margin: 40px 0;
+      cursor: pointer;
+      filter: drop-shadow(0 0 30px rgba(255, 42, 109, 0.9));
+      animation: heartPulse 1.2s infinite alternate ease-in-out;
+      transition: transform 0.4s ease;
+    }
+
+    .heart-wrapper:hover { transform: scale(1.15); }
+
+    .heart-half {
+      position: absolute;
+      width: 65px;
+      height: 104px;
+      background: linear-gradient(145deg, #ff2a6d 0%, #790028 100%);
+      border-radius: 65px 65px 0 0;
+      transition: transform 1.2s cubic-bezier(0.77, 0, 0.175, 1);
+    }
+
+    .heart-left { left: 0; transform-origin: bottom right; transform: rotate(-45deg); }
+    .heart-right { right: 0; transform-origin: bottom left; transform: rotate(45deg); }
+
+    /* Ouverture du Cœur */
+    .heart-wrapper.open { animation: none; }
+    .heart-wrapper.open .heart-left { transform: rotate(-45deg) translate(-60px, -25px) scale(0.85); opacity: 0.7; }
+    .heart-wrapper.open .heart-right { transform: rotate(45deg) translate(60px, 25px) scale(0.85); opacity: 0.7; }
+
+    /* Poème / Message */
+    .poem {
+      font-size: 1.15rem;
+      line-height: 2;
+      color: #f1f5f9;
+      font-style: italic;
+      opacity: 0;
+      transform: translateY(40px);
+      transition: all 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+      background: rgba(255, 255, 255, 0.03);
+      padding: 35px;
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    .poem.visible { opacity: 1; transform: translateY(0); }
+
+    .signature {
+      margin-top: 25px;
+      font-weight: 700;
+      font-style: normal;
+      color: #ff2a6d;
+      letter-spacing: 2px;
+      text-shadow: 0 0 15px rgba(255, 42, 109, 0.8);
+    }
+
+    /* Animations Keyframes */
+    @keyframes floatGlow {
+      0% { transform: translate(-100px, -100px) scale(1); }
+      100% { transform: translate(100px, 100px) scale(1.3); }
+    }
+    @keyframes pulseButton {
+      0%, 100% { box-shadow: 0 0 15px rgba(0, 246, 255, 0.3); }
+      50% { box-shadow: 0 0 30px rgba(0, 246, 255, 0.8); }
+    }
+    @keyframes heartPulse {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.08); filter: drop-shadow(0 0 45px rgba(255, 42, 109, 1)); }
+    }
+    @keyframes neonText {
+      0% { text-shadow: 0 0 10px #00f6ff; }
+      100% { text-shadow: 0 0 25px #ff2a6d, 0 0 35px #00f6ff; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-glow"></div>
+
+  <!-- Étape 1 : Bouton d'entrée -->
+  <div id="trigger-line" onclick="startExperience()">[ INTÉRACTION SÉCURISÉE — TOUCHER ICI ]</div>
+
+  <!-- Message lien expiré -->
+  <div id="expired-msg">
+    🔒 <strong>Ce lien unique a déjà accompli sa mission.</strong><br><br>
+    L'instant est déjà gravé. Si tu souhaites le réouvrir, demande directement un nouveau lien à <strong>Habib</strong>. ❤️
+  </div>
+
+  <!-- Étape 2 : L'Expérience -->
+  <div id="secret-interface">
+    <div id="welcome-banner">Bienvenue à Radji, mon cœur</div>
+
+    <div id="heart-stage">
+      <div class="heart-wrapper" id="heart" onclick="splitHeart()">
+        <div class="heart-half heart-left"></div>
+        <div class="heart-half heart-right"></div>
+      </div>
+
+      <div class="poem" id="poem-text">
+        "Certains moments n'ont pas besoin de se répéter pour devenir éternels.<br>
+        Tu tiens entre tes mains la moitié de mon cœur,<br>
+        celle qui bat plus fort dès que ton prénom traverse mes pensées.<br><br>
+        Ce clic unique était la promesse d'un instant rien qu'à nous."
+        <div class="signature">— Ton amoureux, Habib</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Gestion du lien unique
+    window.onload = function() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const token = urlParams.get('token');
+
+      if (!token || localStorage.getItem('used_token_' + token)) {
+        document.getElementById('trigger-line').style.display = 'none';
+        document.getElementById('expired-msg').style.display = 'block';
+      }
+    };
+
+    function startExperience() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const token = urlParams.get('token');
+
+      if (token) {
+        localStorage.setItem('used_token_' + token, 'true');
+      }
+
+      document.getElementById('trigger-line').style.display = 'none';
+      const mainInterface = document.getElementById('secret-interface');
+      mainInterface.style.display = 'flex';
+
+      // Affichage du message pendant 3 secondes
+      setTimeout(() => {
+        const banner = document.getElementById('welcome-banner');
+        banner.style.opacity = '0';
+        banner.style.transform = 'translateY(-30px)';
+
+        setTimeout(() => {
+          banner.style.display = 'none';
+          const heartStage = document.getElementById('heart-stage');
+          heartStage.style.display = 'flex';
+          setTimeout(() => { heartStage.style.opacity = '1'; }, 50);
+        }, 1000);
+      }, 3000);
+    }
+
+    function splitHeart() {
+      document.getElementById('heart').classList.add('open');
+      setTimeout(() => {
+        document.getElementById('poem-text').classList.add('visible');
+      }, 600);
+    }
+  </script>
+</body>
+</html>
+    
